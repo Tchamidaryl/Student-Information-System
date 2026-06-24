@@ -619,6 +619,76 @@
             background: var(--surface-soft);
         }
 
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(15, 23, 42, 0.52);
+        }
+
+        .modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .confirm-card {
+            width: min(480px, 100%);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, 0.28);
+            animation: modal-in 180ms ease both;
+        }
+
+        .confirm-card-body {
+            padding: 26px;
+        }
+
+        .confirm-icon {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 16px;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--danger-soft);
+            color: var(--danger);
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .confirm-card h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .confirm-card p {
+            margin: 9px 0 0;
+            color: var(--muted);
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 26px 24px;
+        }
+
+        @keyframes modal-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
         .details {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -846,13 +916,12 @@
             }
 
             .button,
-            button.button,
-            .nav-link {
+            button.button {
                 width: 100%;
             }
 
-            .nav {
-                width: 100%;
+            .confirm-actions {
+                flex-direction: column-reverse;
             }
         }
 
@@ -874,10 +943,6 @@
                         <small>Records and enrollment desk</small>
                     </span>
                 </a>
-                <nav class="nav" aria-label="Primary">
-                    <a class="nav-link" href="{{ route('students.index') }}">Students</a>
-                    <a class="nav-link" href="{{ route('students.create') }}">Add Student</a>
-                </nav>
             </div>
         </header>
 
@@ -891,6 +956,65 @@
                 <p>{{ session('success') }}</p>
             </div>
         @endif
+
+        <div class="modal-backdrop" id="deleteConfirmModal" aria-hidden="true">
+            <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+                <div class="confirm-card-body">
+                    <div class="confirm-icon">!</div>
+                    <h2 id="deleteConfirmTitle">Delete this student?</h2>
+                    <p>This action will permanently remove the student record from the system. Please confirm before continuing.</p>
+                </div>
+                <div class="confirm-actions">
+                    <button class="button secondary" type="button" data-modal-cancel>Cancel</button>
+                    <button class="button danger" type="button" data-modal-confirm>Delete Student</button>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('deleteConfirmModal');
+            const cancelButton = modal?.querySelector('[data-modal-cancel]');
+            const confirmButton = modal?.querySelector('[data-modal-confirm]');
+            let pendingForm = null;
+
+            document.querySelectorAll('[data-confirm-delete]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    pendingForm = form;
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    confirmButton.focus();
+                });
+            });
+
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                pendingForm = null;
+            };
+
+            cancelButton?.addEventListener('click', closeModal);
+
+            modal?.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modal?.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+
+            confirmButton?.addEventListener('click', () => {
+                if (pendingForm) {
+                    pendingForm.submit();
+                }
+            });
+        });
+    </script>
 </body>
 </html>

@@ -110,7 +110,7 @@
                                             <div class="action-menu-list">
                                                 <a class="action-link" href="{{ route('students.show', $student) }}">View profile</a>
                                                 <a class="action-link" href="{{ route('students.edit', $student) }}">Edit record</a>
-                                                <form method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('Delete this student?');">
+                                                <form method="POST" action="{{ route('students.destroy', $student) }}" data-confirm-delete>
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="link-button" type="submit">Delete record</button>

@@ -83,7 +83,7 @@
                 </div>
             </div>
 
-            <form class="form-actions" method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('Delete this student?');">
+            <form class="form-actions" method="POST" action="{{ route('students.destroy', $student) }}" data-confirm-delete>
                 @csrf
                 @method('DELETE')
                 <button class="button danger" type="submit">Delete Student</button>
