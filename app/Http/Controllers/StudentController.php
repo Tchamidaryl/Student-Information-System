@@ -17,6 +17,8 @@ class StudentController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('student_number', 'like', "%{$search}%")
+                        ->orWhere('department_code', 'like', "%{$search}%")
+                        ->orWhere('academic_year_start', 'like', "%{$search}%")
                         ->orWhere('first_name', 'like', "%{$search}%")
                         ->orWhere('last_name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
@@ -49,11 +51,18 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        Student::create($this->validatedStudent($request));
+        $studentData = $this->validatedStudent($request);
+        $studentData['department_code'] = strtoupper($studentData['department_code']);
+        $studentData['student_number'] = $this->generateStudentNumber(
+            $studentData['department_code'],
+            $studentData['academic_year_start']
+        );
+
+        Student::create($studentData);
 
         return redirect()
             ->route('students.index')
-            ->with('success', 'Student created successfully.');
+            ->with('success', "Student created successfully. Generated number: {$studentData['student_number']}.");
     }
 
     public function show(Student $student)
@@ -68,7 +77,21 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $student->update($this->validatedStudent($request, $student));
+        $studentData = $this->validatedStudent($request, $student);
+        $studentData['department_code'] = strtoupper($studentData['department_code']);
+
+        if (
+            $student->department_code !== $studentData['department_code'] ||
+            $student->academic_year_start !== $studentData['academic_year_start']
+        ) {
+            $studentData['student_number'] = $this->generateStudentNumber(
+                $studentData['department_code'],
+                $studentData['academic_year_start'],
+                $student
+            );
+        }
+
+        $student->update($studentData);
 
         return redirect()
             ->route('students.show', $student)
@@ -89,12 +112,8 @@ class StudentController extends Controller
         $studentId = $student?->id;
 
         return $request->validate([
-            'student_number' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('students', 'student_number')->ignore($studentId),
-            ],
+            'department_code' => ['required', 'string', 'max:10', 'regex:/^[A-Za-z]+$/'],
+            'academic_year_start' => ['required', 'digits:2'],
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'email' => [
@@ -111,5 +130,29 @@ class StudentController extends Controller
             'gender' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:500'],
         ]);
+    }
+
+    private function generateStudentNumber(
+        string $departmentCode,
+        string $academicYearStart,
+        ?Student $ignoredStudent = null
+    ): string
+    {
+        $prefix = "{$departmentCode}/{$academicYearStart}/";
+
+        $lastStudent = Student::query()
+            ->where('student_number', 'like', "{$prefix}%")
+            ->when($ignoredStudent, fn ($query) => $query->whereKeyNot($ignoredStudent->id))
+            ->orderByDesc('student_number')
+            ->first();
+
+        $nextPosition = 1;
+
+        if ($lastStudent) {
+            $lastPosition = (int) substr($lastStudent->student_number, -4);
+            $nextPosition = $lastPosition + 1;
+        }
+
+        return $prefix . str_pad((string) $nextPosition, 4, '0', STR_PAD_LEFT);
     }
 }

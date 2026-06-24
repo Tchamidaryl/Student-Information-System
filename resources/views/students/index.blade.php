@@ -58,7 +58,7 @@
             </div>
 
             <form class="search-card" method="GET" action="{{ route('students.index') }}">
-                <input name="search" value="{{ $search }}" placeholder="Search name, student number, course, level, email, or phone">
+                <input name="search" value="{{ $search }}" placeholder="Search name, student number, department, course, level, email, or phone">
                 <select name="status" aria-label="Filter by student status">
                     <option value="">All statuses</option>
                     @foreach (['active' => 'Active', 'graduated' => 'Graduated', 'inactive' => 'Inactive', 'suspended' => 'Suspended'] as $value => $label)

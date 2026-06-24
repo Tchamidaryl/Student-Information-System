@@ -7,7 +7,7 @@
         <div>
             <p class="eyebrow">New Record</p>
             <h1>Add Student</h1>
-            <p class="subtitle">Capture academic, personal, and contact information for a new student.</p>
+            <p class="subtitle">Capture academic, personal, and contact information. The student number will be generated automatically.</p>
         </div>
     </div>
 

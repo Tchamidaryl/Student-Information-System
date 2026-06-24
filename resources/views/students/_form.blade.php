@@ -3,11 +3,28 @@
 <div class="form-grid">
     <div class="form-section-title">Academic Information</div>
 
+    @isset($student)
+        <div class="field full">
+            <label for="student_number">Student Number</label>
+            <input id="student_number" value="{{ $student->student_number }}" readonly>
+            <p class="hint">Student numbers are generated automatically during registration.</p>
+        </div>
+    @endisset
+
     <div class="field">
-        <label for="student_number">Student Number</label>
-        <input id="student_number" name="student_number" value="{{ old('student_number', $student->student_number ?? '') }}" required>
-        <p class="hint">Use a unique school ID or matric number.</p>
-        @error('student_number')
+        <label for="department_code">Department Shortcut</label>
+        <input id="department_code" name="department_code" value="{{ old('department_code', $student->department_code ?? '') }}" placeholder="SE" maxlength="10" required>
+        <p class="hint">Example: SE for Software Engineering.</p>
+        @error('department_code')
+            <div class="error">{{ $message }}</div>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="academic_year_start">Starting Academic Year</label>
+        <input id="academic_year_start" name="academic_year_start" value="{{ old('academic_year_start', $student->academic_year_start ?? '') }}" placeholder="25" maxlength="2" inputmode="numeric" required>
+        <p class="hint">Use the two-digit year, for example 25.</p>
+        @error('academic_year_start')
             <div class="error">{{ $message }}</div>
         @enderror
     </div>

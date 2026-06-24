@@ -685,6 +685,92 @@
             margin-bottom: 4px;
         }
 
+        .error-page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 380px;
+            gap: 28px;
+            align-items: stretch;
+            min-height: calc(100vh - 210px);
+        }
+
+        .error-hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 420px;
+            padding: 42px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background:
+                linear-gradient(135deg, rgba(15, 118, 110, 0.11), rgba(124, 58, 237, 0.08)),
+                #ffffff;
+            box-shadow: var(--shadow);
+        }
+
+        .error-code {
+            width: max-content;
+            margin-bottom: 22px;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: var(--danger-soft);
+            color: var(--danger);
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .error-hero h1 {
+            max-width: 720px;
+            font-size: clamp(38px, 6vw, 72px);
+        }
+
+        .error-hero .subtitle {
+            max-width: 760px;
+            font-size: 18px;
+        }
+
+        .error-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .error-side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .assist-card {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: var(--shadow);
+        }
+
+        .assist-card h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .assist-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .assist-list li {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface-soft);
+            color: var(--muted);
+            font-weight: 700;
+        }
+
         .pagination {
             margin-top: 18px;
             color: var(--muted);
@@ -739,6 +825,19 @@
 
             .stats-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .error-page {
+                grid-template-columns: 1fr;
+            }
+
+            .error-hero {
+                min-height: auto;
+                padding: 28px;
+            }
+
+            .error-actions {
+                flex-direction: column;
             }
 
             .form-grid,

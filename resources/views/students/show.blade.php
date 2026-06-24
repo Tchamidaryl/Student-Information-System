@@ -34,6 +34,14 @@
                     <strong>{{ $student->student_number }}</strong>
                 </div>
                 <div class="detail-item">
+                    <span>Department Shortcut</span>
+                    <strong>{{ $student->department_code ?: 'Not provided' }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Academic Year</span>
+                    <strong>{{ $student->academic_year_start ? '20' . $student->academic_year_start : 'Not provided' }}</strong>
+                </div>
+                <div class="detail-item">
                     <span>Level</span>
                     <strong>{{ $student->level }}</strong>
                 </div>
